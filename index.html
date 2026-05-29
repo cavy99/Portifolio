@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obedi Mwashilindi | Biomedical Engineer & Developer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+
+    <style>
+        :root {
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent: #f093fb;
+            --bg-deep: #020617;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --border: rgba(255, 255, 255, 0.1);
+            --glow: 0 0 20px rgba(0, 242, 254, 0.3);
+        }
+
+        /* --- BASIC RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- DYNAMIC BACKGROUND SYSTEM --- */
+        #cursor {
+            position: fixed;
+            width: 20px; height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background-color: #000;
+        }
+
+        /* Your Requested Image - Static & Faded */
+        .static-bg {
+            position: absolute;
+            width: 100%; height: 100%;
+            background-image: url('https://uploads.onecompiler.io/43cqp3955/44jjj6g6h/dc1e26f9-2142-441a-a1f0-e564880af026-1_all_3318.jpg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.25; /* Faded effect */
+            z-index: -1;
+        }
+
+        /* The sliding overlay images */
+        .slide {
+            position: absolute;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2.5s ease-in-out;
+            filter: brightness(30%) contrast(110%);
+        }
+        .slide.active { opacity: 0.4; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1100px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 12px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+        }
+        .logo { font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.4rem; color: var(--primary); }
+        .nav-links { display: flex; gap: 20px; list-style: none; }
+        .nav-links a { text-decoration: none; color: #cbd5e1; font-size: 0.85rem; font-weight: 600; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); text-shadow: var(--glow); }
+
+        /* --- HERO --- */
+        .hero {
+            height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 0 10%;
+        }
+        .hero h1 {
+            font-family: 'Space Grotesk'; font-size: clamp(3.5rem, 12vw, 7rem);
+            line-height: 0.9; margin-bottom: 20px;
+            background: linear-gradient(to bottom, #fff 50%, var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- JOURNEY --- */
+        section { padding: 120px 10%; }
+        .section-title { font-family: 'Space Grotesk'; font-size: 2.5rem; margin-bottom: 60px; text-align: center; }
+        
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%; width: 1px; height: 100%;
+            background: linear-gradient(transparent, var(--primary), transparent);
+        }
+        .timeline-box {
+            width: 45%; padding: 25px;
+            background: var(--card-bg); border: 1px solid var(--border);
+            border-radius: 20px; margin-bottom: 40px; position: relative;
+            backdrop-filter: blur(5px);
+        }
+        .timeline-box:nth-child(even) { margin-left: 55%; }
+        .timeline-box:nth-child(odd) { text-align: right; }
+
+        /* --- SKILLS --- */
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .skill-item {
+            background: var(--card-bg); padding: 30px; border-radius: 24px;
+            border: 1px solid var(--border); transition: 0.4s;
+            backdrop-filter: blur(5px);
+        }
+        .skill-item:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: var(--glow); }
+        .progress-cont { width: 100%; height: 6px; background: #0f172a; border-radius: 10px; margin-top: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0; transition: 2s ease-out; }
+
+        /* --- CONTACT --- */
+        .contact-card {
+            max-width: 900px; margin: 0 auto; background: var(--card-bg);
+            border-radius: 30px; padding: 50px; border: 1px solid var(--border);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+            backdrop-filter: blur(10px);
+        }
+        .form-input {
+            width: 100%; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+            padding: 18px; border-radius: 12px; color: white; margin-bottom: 15px;
+            font-family: inherit;
+        }
+        .vibe-btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #020617; border: none; padding: 18px 40px;
+            border-radius: 12px; font-weight: 700; width: 100%;
+            cursor: none; transition: 0.3s;
+        }
+        .vibe-btn:hover { transform: scale(1.02); box-shadow: var(--glow); }
+
+        @media (max-width: 768px) {
+            .contact-card { grid-template-columns: 1fr; }
+            .timeline::before { left: 20px; }
+            .timeline-box { width: 90%; margin-left: 40px !important; text-align: left !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+
+    <div class="background-container">
+        <div class="static-bg"></div>
+        
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1000')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000')"></div>
+    </div>
+
+    <nav>
+        <div class="logo">OBEDI.</div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#journey">Journey</a></li>
+            <li><a href="#skills">Mastery</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero">
+        <h1 data-aos="zoom-out">OBEDI<br>MWASHILINDI</h1>
+        <p style="letter-spacing: 5px; color: var(--primary); font-weight: 600;" data-aos="fade-up">BIOMEDICAL ENGINEER & DEVELOPER</p>
+    </section>
+
+    <section id="journey">
+        <h2 class="section-title" data-aos="fade-up">Academic History</h2>
+        <div class="timeline">
+            <div class="timeline-box" data-aos="fade-right">
+                <h3 style="color: var(--primary);">Senjele Primary</h3>
+                <p>2010 - 2017</p>
+            </div>
+            <div class="timeline-box" data-aos="fade-left">
+                <h3 style="color: var(--primary);">Shikula Secondary</h3>
+                <p>2018 - 2021</p>
+            </div>
+            <div class="timeline-box" data-aos="fade-right">
+                <h3 style="color: var(--primary);">Minaki High School</h3>
+                <p>2022 - 2024</p>
+            </div>
+            <div class="timeline-box" data-aos="fade-left">
+                <h3 style="color: var(--primary);">DIT</h3>
+                <p>2024 - Present</p>
+                <p>Bachelor in Biomedical Engineering</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title">Technical Mastery</h2>
+        <div class="skills-grid">
+            <div class="skill-item" data-aos="zoom-in">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Full-Stack Web</span>
+                    <span>95%</span>
+                </div>
+                <div class="progress-cont"><div class="progress-fill" data-done="95%"></div></div>
+            </div>
+            <div class="skill-item" data-aos="zoom-in" data-aos-delay="100">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Biomedical Systems</span>
+                    <span>88%</span>
+                </div>
+                <div class="progress-cont"><div class="progress-fill" data-done="88%"></div></div>
+            </div>
+            <div class="skill-item" data-aos="zoom-in" data-aos-delay="200">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Software Design</span>
+                    <span>92%</span>
+                </div>
+                <div class="progress-cont"><div class="progress-fill" data-done="92%"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="contact-card" data-aos="flip-up">
+            <div>
+                <h2 style="font-family: 'Space Grotesk'; font-size: 2rem;">Let's Connect</h2>
+                <p style="margin: 20px 0; color: #94a3b8;">Feel free to drop a message. Responses are sent directly to my email.</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <span><i class="fab fa-whatsapp"></i> +255 756 729 365</span>
+                    <span><i class="fas fa-envelope"></i> mwashilindy00@gmail.com</span>
+                </div>
+            </div>
+            
+            <form action="https://formspree.io/f/mredjnbj" method="POST">
+                <input type="text" name="name" class="form-input" placeholder="Name" required>
+                <input type="email" name="email" class="form-input" placeholder="Email" required>
+                <textarea name="message" class="form-input" rows="4" placeholder="Your Message" required></textarea>
+                <button type="submit" class="vibe-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer style="text-align: center; padding: 40px; opacity: 0.5; font-size: 0.8rem;">
+        <p>&copy; 2024 Obedi Mwashilindi | Biomedical Student @ DIT</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: false });
+
+        // Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Background Cycle
+        const slides = document.querySelectorAll('.slide');
+        let current = 0;
+        setInterval(() => {
+            slides[current].classList.remove('active');
+            current = (current + 1) % slides.length;
+            slides[current].classList.add('active');
+        }, 5000);
+
+        // Progress Bars
+        const fillBars = () => {
+            const bars = document.querySelectorAll('.progress-fill');
+            bars.forEach(bar => {
+                const rect = bar.getBoundingClientRect();
+                if(rect.top < window.innerHeight - 50) {
+                    bar.style.width = bar.getAttribute('data-done');
+                }
+            });
+        }
+        window.addEventListener('scroll', fillBars);
+        window.addEventListener('load', fillBars);
+    </script>
+</body>
+</html>
